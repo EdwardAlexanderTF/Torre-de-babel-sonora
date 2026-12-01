@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ArrowUpRight, BookMarked, CheckCircle2, Compass } from 'lucide-react';
 
 /**
- * Coordenadas arquitectónicas de las 4 entradas/arcos sobre el lienzo SVG (viewBox 0 0 900 720).
- * Cada entrada corresponde a uno de los 4 casos de src/data/casos.js, desde la base hasta la cúspide inconclusa.
+ * Coordenadas arquitectónicas de las 3 entradas/arcos sobre el lienzo SVG (viewBox 0 0 900 720).
+ * Cada entrada corresponde a uno de los 3 casos de src/data/casos.js, ascendiendo bajo la cúspide inconclusa.
  */
 const ENTRADAS_TORRE = [
   {
@@ -35,18 +35,9 @@ const ENTRADAS_TORRE = [
     cy: 312,
     ancho: 48,
     alto: 66,
-    pista: 'Tres idiomas a media voz resonando dentro de una caracola de cerámica.',
+    pista:
+      'Corriendo o volando entre tanta gente de pie: alas de rompecabezas, batea muisca y un libro de códigos.',
     ladoEtiqueta: 'izquierda',
-  },
-  {
-    casoId: 'caso-4',
-    codigo: 'IV',
-    cx: 468,
-    cy: 196,
-    ancho: 44,
-    alto: 60,
-    pista: 'Andamios al viento, silencio abierto y una identidad en construcción.',
-    ladoEtiqueta: 'derecha',
   },
 ];
 
@@ -185,7 +176,7 @@ export default function TorreBabel({
             <svg
               viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
               role="img"
-              aria-label="Ilustración arquitectónica exterior de la Torre de Babel con 4 entradas interactivas"
+              aria-label="Ilustración arquitectónica exterior de la Torre de Babel con 3 entradas interactivas"
               className="block h-auto w-full select-none"
             >
               <defs>
@@ -284,7 +275,7 @@ export default function TorreBabel({
 
               {/* Referencias de umbrales en el margen izquierdo (sin valores numéricos de altura) */}
               <g fill="#9e907b" fontFamily="JetBrains Mono, monospace" fontSize="10" opacity="0.68">
-                <text x="42" y="199">UMBRAL IV</text>
+                <text x="42" y="199">CÚSPIDE</text>
                 <text x="42" y="315">UMBRAL III</text>
                 <text x="42" y="435">UMBRAL II</text>
                 <text x="42" y="565">UMBRAL I</text>
@@ -293,7 +284,7 @@ export default function TorreBabel({
 
               {/* Anotaciones marginales a la derecha */}
               <g fill="#9e907b" fontFamily="JetBrains Mono, monospace" fontSize="9.5" opacity="0.52" textAnchor="end">
-                <text x="858" y="62">REF. ARCHIVO // BABEL-04</text>
+                <text x="858" y="62">REF. ARCHIVO // BABEL-03</text>
                 <text x="858" y="77">ESCALA SIMBÓLICA 1:∞</text>
                 <text x="858" y="655">SEDIMENTO ACÚSTICO</text>
               </g>
@@ -681,7 +672,7 @@ export default function TorreBabel({
           </div>
 
           {/* Índice inferior interactivo (también facilita navegación móvil y sincroniza hover con los arcos) */}
-          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
             {entradasActivas.map((entrada) => {
               const esHover = hoveredId === entrada.caso.id;
               const tieneReflexion = Boolean(reflexiones[entrada.caso.id]?.trim());

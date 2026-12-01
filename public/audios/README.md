@@ -11,9 +11,6 @@ Coloca aquí los archivos `.mp3` referenciados en `src/data/casos.js` mediante r
 - `caso3_sujeto.mp3`
 - `caso3_compositor.mp3`
 - `caso3_ia.mp3`
-- `caso4_sujeto.mp3`
-- `caso4_compositor.mp3`
-- `caso4_ia.mp3`
 
 En Vite, todo lo guardado dentro de `public/audios/` se sirve automáticamente en `./audios/...` tanto en desarrollo (`npm.cmd run dev`) como en compilación (`npm.cmd run build`).
 

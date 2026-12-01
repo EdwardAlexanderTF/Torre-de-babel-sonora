@@ -257,6 +257,130 @@ function renderSVGPorTipo(tipo, colors) {
         </svg>
       );
 
+    case 'alas_rompecabezas':
+      return (
+        <svg viewBox="0 0 120 120" className="h-full w-full" fill="none">
+          {/* Ala izquierda dividida en piezas de rompecabezas */}
+          <path
+            d="M54 58C44 40 28 28 14 26C16 38 22 48 32 54C24 55 18 59 15 65C24 68 33 67 40 65C32 72 28 80 28 88C39 84 48 76 54 66Z"
+            fill={soft}
+            stroke={stroke}
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          {/* Encajes de rompecabezas dentro del ala izquierda */}
+          <path
+            d="M28 45C33 46 34 42 38 44C41 46 39 50 44 52"
+            stroke={accent}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M26 65C31 63 34 67 38 64C42 61 45 64 51 62"
+            stroke={accent}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
+
+          {/* Ala derecha dividida en piezas de rompecabezas */}
+          <path
+            d="M66 58C76 40 92 28 106 26C104 38 98 48 88 54C96 55 102 59 105 65C96 68 87 67 80 65C88 72 92 80 92 88C81 84 72 76 66 66Z"
+            fill={soft}
+            stroke={stroke}
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          {/* Encajes de rompecabezas dentro del ala derecha */}
+          <path
+            d="M92 45C87 46 86 42 82 44C79 46 81 50 76 52"
+            stroke={accent}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M94 65C89 63 86 67 82 64C78 61 75 64 69 62"
+            stroke={accent}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
+
+          {/* Pieza central ligeramente separada en encaje superior */}
+          <path
+            d="M55 48C55 44 58 42 60 42C62 42 65 44 65 48V56C65 60 63 63 60 65C57 63 55 60 55 56V48Z"
+            fill="#141210"
+            stroke={accent}
+            strokeWidth="1.35"
+          />
+          <circle cx="60" cy="34" r="3.2" stroke={accent} strokeWidth="1.1" strokeDasharray="2 2" />
+          {/* Pieza flotante inferior en reconstrucción */}
+          <path
+            d="M54 84H66V93H62.5C62.5 90.8 57.5 90.8 57.5 93H54V84Z"
+            fill={soft}
+            stroke={accent}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case 'batea_muisca':
+      return (
+        <svg viewBox="0 0 120 120" className="h-full w-full" fill="none">
+          {/* Brote sutil ("matica" / río) sobre la batea */}
+          <path d="M60 50V30" stroke={accent} strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M60 40C53 38 49 32 50 26C56 27 60 32 60 40Z" fill={soft} stroke={accent} strokeWidth="1.15" />
+          <path d="M60 36C67 34 71 28 70 22C64 23 60 28 60 36Z" fill={soft} stroke={accent} strokeWidth="1.15" />
+
+          {/* Cuerpo cóncavo de la batea de madera */}
+          <path
+            d="M16 56C18 82 36 96 60 96C84 96 102 82 104 56"
+            fill={soft}
+            stroke={stroke}
+            strokeWidth="1.85"
+            strokeLinecap="round"
+          />
+          {/* Boca ovalada superior */}
+          <ellipse cx="60" cy="56" rx="44" ry="13" fill="#141210" stroke={accent} strokeWidth="1.5" />
+          <ellipse cx="60" cy="56" rx="34" ry="8.5" stroke={stroke} strokeWidth="0.95" strokeOpacity="0.65" />
+
+          {/* Motivo geométrico muisca (espirales y rombos) tallado en el cuerpo */}
+          <path
+            d="M28 73L36 69L44 74L52 70L60 75L68 70L76 74L84 69L92 73"
+            stroke={accent}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="44" cy="82" r="2.2" stroke={accent} strokeWidth="1" />
+          <circle cx="60" cy="85" r="2.6" stroke={accent} strokeWidth="1.1" />
+          <circle cx="76" cy="82" r="2.2" stroke={accent} strokeWidth="1" />
+          {/* Ondas de río bajo la base */}
+          <path d="M36 103C44 100 52 106 60 103C68 100 76 106 84 103" stroke={stroke} strokeWidth="1" strokeOpacity="0.55" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'libro_electronico':
+      return (
+        <svg viewBox="0 0 120 120" className="h-full w-full" fill="none">
+          {/* Marco exterior de lector electrónico / tablet */}
+          <rect x="24" y="16" width="72" height="88" rx="8" fill={soft} stroke={stroke} strokeWidth="1.8" />
+          {/* Pantalla interior */}
+          <rect x="31" y="24" width="58" height="68" rx="3" fill="#110f0d" stroke={accent} strokeWidth="1.1" strokeOpacity="0.75" />
+          {/* Señal de código en pantalla: </> */}
+          <path d="M47 42L41 47L47 52" stroke={accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M73 42L79 47L73 52" stroke={accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="63" y1="39" x2="57" y2="55" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+          {/* Líneas de texto e historias digitales */}
+          <line x1="39" y1="63" x2="81" y2="63" stroke={accent} strokeWidth="1.1" strokeOpacity="0.75" />
+          <line x1="39" y1="71" x2="73" y2="71" stroke={stroke} strokeWidth="1.1" strokeOpacity="0.7" />
+          <line x1="39" y1="79" x2="65" y2="79" stroke={accent} strokeWidth="1.1" strokeOpacity="0.55" strokeDasharray="3 3" />
+          {/* Separador sutil tipo lomo / marcador superior */}
+          <path d="M74 24V34L78 31L82 34V24" fill={soft} stroke={accent} strokeWidth="1" />
+          {/* Botón táctil inferior */}
+          <circle cx="60" cy="98" r="2.4" fill={accent} />
+        </svg>
+      );
+
     case 'caracola':
       return (
         <svg viewBox="0 0 120 120" className="h-full w-full" fill="none">

@@ -120,101 +120,54 @@ export const CASOS = [
   },
   {
     id: 'caso-3',
-    seudonimo: 'Soraia M.',
+    seudonimo: 'Nataly',
     nivelTorre: 'Umbral III - Claustro',
     descripcionUmbral:
-      'Patio interior de acústica cruzada donde conviven tres idiomas a media voz. Aquí la Torre revela su paradoja: la pluralidad de lenguas no es castigo, sino el único modo honesto de nombrar lo dividido.',
+      'Corriendo o volando entre tanta gente de pie, va de la mano Nataly con su vida.',
     objetoSujeto: {
-      nombreObjeto: 'Caracola acústica de cerámica',
+      nombreObjeto: 'Alas del ángel',
       descripcionSimbolica:
-        'Una cavidad moldeada a mano que amplifica el susurro cercano y devuelve un eco distinto según quién acerque el oído: metáfora de una identidad que cambia con el interlocutor.',
-      tipoIconoSVG: 'caracola',
+        'Las alas de Nataly buscan no solo volar sino cuidarse en el camino, o asimismo ser cuidadas por otros seres vivos.',
+      tipoIconoSVG: 'alas_rompecabezas',
       imagenObjeto: null,
-      tituloCancion: 'Sodade',
-      artista: 'Cesária Évora',
+      tituloCancion: 'Canción para los Días de la Vida',
+      artista: 'Luis Alberto Spinetta',
       rutaAudio: './audios/caso3_sujeto.mp3',
       citaAutodefinicion:
-        '«En español pienso mis argumentos, en portugués sueño y en francés trabajo. Mi voz nunca suena igual en los tres, pero ninguna versión es falsa.»',
+        'Este día empieza a crecer\nVoy a ver si puedo correr\nCon la mañana silbándome en la espalda\nO mirarme en las burbujas\nTengo que aprender a volar\nEntre tanta gente de pie\nCuidan de mis alas unos gnomos de lata\nQue de noche nunca ríen\nSi la lluvia llega hasta aquí\nVoy a limitarme a vivir\nMojaré mis alas como el árbol o el ángel\nO quizás muera de pena',
       notaCritica:
-        'Soraia cuestiona el mito de una identidad monolítica y transparente. La música elegida encarna una palabra sin traducción exacta —saudade / sodade— que legitima la grieta entre lenguas como hogar habitable.',
+        '¿Hay un límite para vivir o para sobrevivir? El día que empieza a crecer cada año ha durado menos, hasta que deje de hacerlo.',
     },
     objetoCompositor: {
-      nombreObjeto: 'Partitura palimpsesto',
+      nombreObjeto: 'Batea muisca',
       descripcionSimbolica:
-        'Un pliego musical borrado y reescrito varias veces donde las tachaduras antiguas siguen dictando la dirección de las notas nuevas.',
-      tipoIconoSVG: 'partitura',
+        'En esta extraña mezcla, la profunda suachuna y bogotana, es madre que recoge todo lo posible en la batea y carga lo importante en la cabeza. También es mujer de río que reconoce que se es matica.',
+      tipoIconoSVG: 'batea_muisca',
       imagenObjeto: null,
-      tituloPieza: 'Tres glosas sobre una sílaba ausente',
+      tituloPieza: 'Raíces matriarcales de la niñez',
+      compositor: 'NN',
       rutaAudio: './audios/caso3_compositor.mp3',
       decisionesCompositivas:
-        'Escrita para voz hablada-cantada, clarinete bajo y guitarra de siete cuerdas. La obra entrelaza tres planos prosódicos con acentos rítmicos desplazados, impidiendo que un solo compás domine la textura completa.',
+        'La fuerza de los tambores de las costas invocan no solo las raíces, sino también la fortaleza de Nataly. Ella explora y descubre al mismo tiempo que parece tener un centro estable y un hogar al que siempre volver; así mismo los vientos van pero nunca se alejan del todo de su centro.',
       tensionInterpretativa:
-        'La complejidad contrapuntística refleja la polifonía lingüística de Soraia, pero puede transformar su fluidez natural en un enigma intelectual difícil de habitar emocionalmente.',
+        '¿Sintetizar todos los instrumentos haciendo música de formato acústico es otra forma de hacer artificial lo que alguna vez existió?',
     },
     objetoIA: {
-      nombreObjeto: 'Prisma de embeddings vocales',
+      nombreObjeto: 'Libro de códigos',
       descripcionSimbolica:
-        'Un poliedro translúcido que descompone la voz humana en rasgos numéricos —timbre, prosodia, acento— para proyectarlos sobre un espacio semántico universal.',
-      tipoIconoSVG: 'prisma',
+        'Las letras quedan inscritas en nuevos formatos, en los que quedan las historias y también las notas de cada día, de cada nueva persona.',
+      tipoIconoSVG: 'libro_electronico',
       imagenObjeto: null,
-      tituloPiezaIA: 'Cross-Lingual Lusophone Ballad (Adaptive Mix)',
+      tituloPiezaIA: 'Nataly no se rinde',
+      modeloIA: 'SUNO',
       rutaAudio: './audios/caso3_ia.mp3',
       textoGeneradoIA:
-        'Síntesis multicultural: fusión acústica atlántica con cadencia moderada (82 BPM), voz femenina cálida con vibrato controlado, instrumentación híbrida de cuerdas pulsadas y etiqueta afectiva «anhelo sereno».',
+        'Nataly es una mujer sensible, curiosa y profundamente inquieta por comprender el mundo que habita. Profesora de vocación, madre y aprendiz constante, encuentra en la lectura, el arte, la música y la palabra formas de interpretar la vida y cuestionar aquello que considera injusto.',
       criticaAlgoritmica:
-        'El sistema promete una traducción sin fricción entre culturas, aplanando la opacidad de lo intraducible en un «world music» pulido y cosmopolita diseñado para sonar familiar en cualquier mercado.',
+        '¿Quiénes se rinden y quiénes están rendidos ante los algoritmos de personalización y predicción? ¿Cuál es la diferencia entre la dulzura propia y la de un chatbot?',
     },
     preguntaConfrontacion:
-      '¿Necesitamos una lengua universal que disuelva las fronteras —como promete la síntesis algorítmica— o la identidad solo existe precisamente en aquello que resiste la traducción perfecta?',
-  },
-  {
-    id: 'caso-4',
-    seudonimo: 'Elías R.',
-    nivelTorre: 'Umbral IV - Mirador Inconcluso',
-    descripcionUmbral:
-      'Terraza superior abierta al viento, rodeada de andamios y piedra sin tallar. Desde la altura no se alcanza el cielo: se escucha el rumor simultáneo de todos los niveles inferiores y el silencio que rodea la obra inacabada.',
-    objetoSujeto: {
-      nombreObjeto: 'Auriculares desgastados de espuma gris',
-      descripcionSimbolica:
-        'Una frontera portátil entre el ruido exterior y el archivo interior: no aíslan del mundo, sino que permiten dosificar qué fragmentos del entorno entran en la escucha.',
-      tipoIconoSVG: 'auriculares',
-      imagenObjeto: null,
-      tituloCancion: 'Spiegel im Spiegel',
-      artista: 'Arvo Pärt',
-      rutaAudio: './audios/caso4_sujeto.mp3',
-      citaAutodefinicion:
-        '«No quiero que una canción me defina para siempre. Prefiero una música tan despojada que cada año, al volver a escucharla, me devuelva el reflejo de alguien que apenas empieza a ser.»',
-      notaCritica:
-        'Elías plantea la identidad como proceso abierto e inacabado. Al escoger una pieza de economía extrema, reclama el derecho al silencio, al cambio y a no ser fijado en una etiqueta biográfica definitiva.',
-    },
-    objetoCompositor: {
-      nombreObjeto: 'Monocordio de cuerda suspendida',
-      descripcionSimbolica:
-        'Una única cuerda tensada sobre madera hueca: demuestra que un solo cuerpo resonante contiene infinitos armónicos según el punto exacto donde se lo roce.',
-      tipoIconoSVG: 'monocordio',
-      imagenObjeto: null,
-      tituloPieza: 'Andamiaje para piano lejano y silencio',
-      rutaAudio: './audios/caso4_compositor.mp3',
-      decisionesCompositivas:
-        'Intervalos abiertos de quinta y octava espaciados por silencios prolongados de hasta seis segundos. Se incorporaron grabaciones de campo de viento en altura para que la arquitectura del espacio forme parte de la armonía.',
-      tensionInterpretativa:
-        'El minimalismo contemplativo honra el deseo de apertura de Elías, aunque el gesto deliberado de «dejar espacio» sigue siendo una puesta en escena autoral que dirige cuándo y cómo debe sentirse el vacío.',
-    },
-    objetoIA: {
-      nombreObjeto: 'Esfera de ruido gaussiano',
-      descripcionSimbolica:
-        'Un volumen de estática estadística desde el cual el modelo esculpe formas previsibles: representa el vacío concebido no como escucha, sino como materia prima para generar contenido continuo.',
-      tipoIconoSVG: 'esfera_ruido',
-      imagenObjeto: null,
-      tituloPiezaIA: 'Infinite Minimal Piano — Focus & Serenity Stream',
-      rutaAudio: './audios/caso4_ia.mp3',
-      textoGeneradoIA:
-        'Parámetros de generación: perfil introspectivo de baja densidad tonal, armonía diatónica consonante, ausencia de percusión, tasa de cambio mínima y optimización para escucha prolongada sin fatiga cognitiva.',
-      criticaAlgoritmica:
-        'Donde Elías busca el silencio como espacio de transformación personal, la IA produce «música funcional de calma»: un flujo interminable sin riesgo, sin ruptura y sin memoria histórica.',
-    },
-    preguntaConfrontacion:
-      'En lo alto de una torre que nunca termina de construirse, ¿quién conserva la autoridad de nombrar quiénes somos cuando nuestra voz convive con la interpretación de otro humano y con su doble estadístico?',
+      '¿Qué información no debería ser compartida nunca en un espacio digital? ¿Y de quién depende que esté allí o no?',
   },
 ];
 

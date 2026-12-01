@@ -90,7 +90,7 @@ function formatearTiempo(segundos) {
 export default function PasilloCaso({
   caso,
   indiceActual = 0,
-  totalCasos = 4,
+  totalCasos = 3,
   casoAnterior = null,
   casoSiguiente = null,
   reflexionGuardada = '',

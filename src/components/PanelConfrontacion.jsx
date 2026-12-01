@@ -94,7 +94,7 @@ export default function PanelConfrontacion({
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-stone-500">
-              Tus anotaciones te acompañan mientras asciendes por los cuatro umbrales.
+              Tus anotaciones te acompañan mientras asciendes por los tres umbrales.
             </p>
             <button
               type="submit"
