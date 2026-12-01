@@ -1,18 +1,15 @@
 /**
- * Base de datos narrativa y sonora de la experiencia "Torre de Babel Sonora".
+ * Base de datos narrativa, sonora y espacial (3D) de "La Torre de Babel Sonora".
  *
- * Cada caso representa un umbral ascendente dentro de la torre donde convergen
- * —y friccionan— tres traducciones distintas de una misma identidad:
- *   1. objetoSujeto: la memoria íntima y autodefinición del sujeto.
- *   2. objetoCompositor: la mediación estética y escucha situada de un compositor humano.
- *   3. objetoIA: la síntesis estadística y predicción afectiva de un modelo generativo.
+ * Conserva íntegramente todos los textos, canciones y rutas de audio de los 3 casos
+ * y añade metadatos 3D para la torre exterior y los pedestales interiores:
+ * - colorAcento
+ * - formaObjetoSujeto3D / formaObjetoCompositor3D / formaObjetoIA3D
+ * - posicionEntrada3D: { x, y, z, rotacionY, pistaExterior }
  *
  * Convención de rutas relativas (carpeta `public/`):
  * - Audios:  './audios/caso1_sujeto.mp3'   -> archivo físico en `public/audios/caso1_sujeto.mp3`
  * - Objetos: './objetos/caso1_sujeto.png'  -> archivo físico en `public/objetos/caso1_sujeto.png`
- *
- * Si `imagenObjeto` es `null` o el archivo aún no existe, se renderiza automáticamente
- * la ilustración SVG simbólica definida en `tipoIconoSVG`.
  */
 
 export const CASOS = [
@@ -20,6 +17,18 @@ export const CASOS = [
     id: 'caso-1',
     seudonimo: 'Jennifer',
     nivelTorre: 'Umbral I - Base',
+    colorAcento: '#a94d32',
+    formaObjetoSujeto3D: 'sonrisa_escultorica',
+    formaObjetoCompositor3D: 'tela_al_viento',
+    formaObjetoIA3D: 'lapiz_digital',
+    posicionEntrada3D: {
+      x: -1.52,
+      y: -2.02,
+      z: 2.34,
+      rotacionY: -0.58,
+      pistaExterior:
+        '¿Cómo se representa la mamertería? Tres expresiones musicales en resistencia alrededor de Jennifer.',
+    },
     descripcionUmbral:
       '¿Cómo se representa la mamertería? Aquí conviven 3 expresiones musicales diferentes sobre lo que es la música en resistencia, pero ¿ante quién y cómo resisten las músicas de Jennifer?',
     objetoSujeto: {
@@ -71,6 +80,17 @@ export const CASOS = [
     id: 'caso-2',
     seudonimo: 'Manuel',
     nivelTorre: 'Umbral II - Galería',
+    colorAcento: '#826939',
+    formaObjetoSujeto3D: 'menton_metacho',
+    formaObjetoCompositor3D: 'gafas_ra',
+    formaObjetoIA3D: 'carcel_flores',
+    posicionEntrada3D: {
+      x: 1.24,
+      y: 0.08,
+      z: 1.94,
+      rotacionY: 0.57,
+      pistaExterior: 'Conversión Software versión 41.0',
+    },
     descripcionUmbral:
       'Las tres perspectivas de la identidad a veces coinciden y otras veces son totalmente disímiles, pero también están sujetas al tiempo, a qué año de la persona o versión del software hacemos referencia.',
     objetoSujeto: {
@@ -122,6 +142,18 @@ export const CASOS = [
     id: 'caso-3',
     seudonimo: 'Nataly',
     nivelTorre: 'Umbral III - Claustro',
+    colorAcento: '#3f6b5e',
+    formaObjetoSujeto3D: 'alas_rompecabezas',
+    formaObjetoCompositor3D: 'batea_muisca',
+    formaObjetoIA3D: 'libro_electronico',
+    posicionEntrada3D: {
+      x: -0.22,
+      y: 2.02,
+      z: 1.79,
+      rotacionY: -0.12,
+      pistaExterior:
+        'Corriendo o volando entre tanta gente de pie: alas de rompecabezas, batea muisca y un libro de códigos.',
+    },
     descripcionUmbral:
       'Corriendo o volando entre tanta gente de pie, va de la mano Nataly con su vida.',
     objetoSujeto: {

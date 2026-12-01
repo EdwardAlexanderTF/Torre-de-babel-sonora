@@ -32,12 +32,10 @@ export default function BitacoraFinal({
   );
   const [guardadoTransversal, setGuardadoTransversal] = useState(false);
 
-  // Sincronizar borrador al abrir o cuando se limpie localStorage
   useEffect(() => {
     setBorradorTransversal(reflexiones[CLAVE_TRANSVERSAL] || '');
   }, [reflexiones, abierto]);
 
-  // Cerrar con tecla Escape
   useEffect(() => {
     if (!abierto) return;
     const onKeyDown = (e) => {
@@ -71,26 +69,26 @@ export default function BitacoraFinal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-bitacora-final"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f1b16]/55 p-4 backdrop-blur-sm sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCerrar?.();
       }}
     >
-      <div className="animate-umbral-enter flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-stone-700/90 bg-[#0f0d0b] shadow-2xl shadow-black/90">
-        {/* Cabecera fija del Muro de Síntesis */}
-        <div className="flex items-start justify-between gap-4 border-b border-stone-800/90 bg-stone-950/95 px-6 py-5">
+      <div className="animate-umbral-enter flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#1f1b16]/25 bg-[#f4eee2] shadow-2xl shadow-[#1f1b16]/25">
+        {/* Cabecera fija */}
+        <div className="flex items-start justify-between gap-4 border-b border-[#1f1b16]/14 bg-[#ede5d6] px-6 py-5">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#f0b88f]">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#a94d32]">
               <BookMarked className="h-4 w-4" />
               <span>Muro de Síntesis · Bitácora Final de la Torre</span>
             </div>
             <h2
               id="titulo-bitacora-final"
-              className="mt-1.5 font-serif text-2xl font-semibold text-stone-50 sm:text-3xl"
+              className="mt-1.5 font-serif text-2xl font-medium text-[#1f1b16] sm:text-3xl"
             >
               Archivo personal de tu recorrido
             </h2>
-            <p className="mt-1 text-xs text-stone-400">
+            <p className="mt-1 text-xs text-[#595045]">
               {casosRespondidos} de {casos.length} umbrales con reflexión registrada en este
               navegador.
             </p>
@@ -100,45 +98,44 @@ export default function BitacoraFinal({
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar Bitácora Final"
-            className="cursor-pointer rounded-xl border border-stone-800 bg-stone-900/80 p-2 text-stone-400 transition-colors hover:border-stone-700 hover:text-stone-100"
+            className="cursor-pointer rounded-lg border border-[#1f1b16]/18 bg-[#f8f4ec] p-2 text-[#595045] transition-colors hover:border-[#1f1b16]/40 hover:text-[#1f1b16]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Cuerpo desplazable: recopilación de todos los casos + pregunta transversal */}
+        {/* Cuerpo desplazable */}
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
-          {/* Lista de reflexiones por umbral */}
           <section aria-label="Reflexiones por umbral" className="space-y-4">
             {casos.map((caso, idx) => {
               const texto = reflexiones[caso.id]?.trim();
               return (
                 <article
                   key={caso.id}
-                  className={`rounded-2xl border p-4 sm:p-5 ${
+                  className={`rounded-xl border p-4 sm:p-5 ${
                     texto
-                      ? 'border-[#7ba393]/40 bg-stone-950/90'
-                      : 'border-stone-800/80 bg-stone-950/55'
+                      ? 'border-[#3f6b5e]/40 bg-[#faf7f0]'
+                      : 'border-[#1f1b16]/14 bg-[#f2ece1]/75'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f0b88f]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a94d32]">
                         0{idx + 1} · {caso.nivelTorre}
                       </span>
-                      <h3 className="mt-0.5 font-serif text-xl font-semibold text-stone-100">
+                      <h3 className="mt-0.5 font-serif text-xl font-medium text-[#1f1b16]">
                         Pasillo de {caso.seudonimo}
                       </h3>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {texto ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#7ba393]/40 bg-[#7ba393]/12 px-2.5 py-0.5 font-mono text-[10px] text-[#b6d5c8]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#3f6b5e]/40 bg-[#3f6b5e]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#294c42]">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Registrada</span>
                         </span>
                       ) : (
-                        <span className="rounded-full border border-stone-800 bg-stone-900/70 px-2.5 py-0.5 font-mono text-[10px] text-stone-500">
+                        <span className="rounded-full border border-[#1f1b16]/15 bg-[#e9e1d2] px-2.5 py-0.5 font-mono text-[10px] text-[#7d7265]">
                           Pendiente
                         </span>
                       )}
@@ -150,7 +147,7 @@ export default function BitacoraFinal({
                             onCerrar?.();
                             onIrACaso(caso.id);
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-800 bg-stone-900/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-stone-300 transition-colors hover:border-[#d27d46]/55 hover:text-[#f0b88f]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#1f1b16]/18 bg-[#f8f4ec] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#3d352c] transition-colors hover:border-[#a94d32]/55 hover:text-[#8b3820]"
                         >
                           <span>Ir al pasillo</span>
                           <ArrowUpRight className="h-3 w-3" />
@@ -159,29 +156,28 @@ export default function BitacoraFinal({
                     </div>
                   </div>
 
-                  {/* Trío de objetos del caso */}
-                  <div className="mt-2.5 flex flex-wrap gap-2 font-mono text-[10px] text-stone-400">
-                    <span className="rounded border border-[#d27d46]/25 bg-[#d27d46]/8 px-2 py-0.5 text-[#f0b88f]">
+                  <div className="mt-2.5 flex flex-wrap gap-2 font-mono text-[10.5px] font-bold">
+                    <span className="rounded border border-[#c81e1e]/45 bg-[#fdf3f2] px-2 py-0.5 text-[#c81e1e]">
                       Sujeto: {caso.objetoSujeto.nombreObjeto}
                     </span>
-                    <span className="rounded border border-[#7ba393]/25 bg-[#7ba393]/8 px-2 py-0.5 text-[#b6d5c8]">
+                    <span className="rounded border border-[#047857]/45 bg-[#eff9f4] px-2 py-0.5 text-[#047857]">
                       Compositor: {caso.objetoCompositor.nombreObjeto}
                     </span>
-                    <span className="rounded border border-[#74a4c4]/25 bg-[#74a4c4]/8 px-2 py-0.5 text-[#b2d4ec]">
+                    <span className="rounded border border-[#1d4ed8]/45 bg-[#eff4ff] px-2 py-0.5 text-[#1d4ed8]">
                       IA: {caso.objetoIA.nombreObjeto}
                     </span>
                   </div>
 
-                  <p className="mt-3 font-serif text-base italic text-stone-300">
+                  <p className="mt-3 font-serif text-base italic text-[#4a4137]">
                     «{caso.preguntaConfrontacion}»
                   </p>
 
                   {texto ? (
-                    <div className="mt-3 rounded-xl border border-stone-800 bg-stone-900/70 px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-stone-100">
+                    <div className="mt-3 rounded-lg border border-[#1f1b16]/12 bg-[#f3ede2] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-[#1f1b16]">
                       {texto}
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-xl border border-dashed border-stone-800/90 px-4 py-2.5 text-xs italic text-stone-500">
+                    <p className="mt-3 rounded-lg border border-dashed border-[#1f1b16]/18 px-4 py-2.5 text-xs italic text-[#7d7265]">
                       Aún no has escrito una reflexión en este umbral.
                     </p>
                   )}
@@ -190,26 +186,26 @@ export default function BitacoraFinal({
             })}
           </section>
 
-          {/* Pregunta transversal final de toda la Torre */}
+          {/* Pregunta transversal final */}
           <section
             aria-labelledby="pregunta-transversal-titulo"
-            className="rounded-2xl border border-[#d27d46]/35 bg-gradient-to-br from-[#d27d46]/10 via-stone-950 to-stone-950 p-5 sm:p-6"
+            className="rounded-xl border border-[#a94d32]/30 bg-[#f8f2e8] p-5 sm:p-6"
           >
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#f0b88f]">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#a94d32]">
               <MessageSquareQuote className="h-4 w-4" />
               <span id="pregunta-transversal-titulo">Pregunta transversal de cierre</span>
             </div>
 
-            <p className="mt-2.5 font-serif text-xl font-medium leading-snug text-stone-50 sm:text-2xl">
+            <p className="mt-2.5 font-serif text-xl font-medium leading-snug text-[#1f1b16] sm:text-2xl">
               {PREGUNTA_TRANSVERSAL}
             </p>
 
             <form onSubmit={handleGuardarTransversal} className="mt-4">
               <label
                 htmlFor="reflexion-transversal-input"
-                className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400"
+                className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#595045]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#d27d46]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#a94d32]" />
                 <span>Síntesis final (opcional, guardada en tu bitácora)</span>
               </label>
               <textarea
@@ -218,12 +214,12 @@ export default function BitacoraFinal({
                 value={borradorTransversal}
                 onChange={(e) => setBorradorTransversal(e.target.value)}
                 placeholder="Escribe aquí tu conclusión general tras recorrer la Torre de Babel Sonora..."
-                className="w-full rounded-xl border border-stone-800 bg-stone-950/90 px-4 py-3 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#d27d46]/60 focus:outline-none"
+                className="w-full rounded-lg border border-[#1f1b16]/18 bg-[#fcfaf5] px-4 py-3 text-sm text-[#1f1b16] placeholder:text-[#9a8f7f] focus:border-[#a94d32]/60 focus:outline-none"
               />
               <div className="mt-3 flex justify-end">
                 <button
                   type="submit"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#d27d46]/50 bg-[#d27d46]/15 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#f0b88f] transition-colors hover:bg-[#d27d46]/25"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1f1b16]/25 bg-[#1f1b16] px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#f5efe4] transition-colors hover:bg-[#3a3128]"
                 >
                   {guardadoTransversal ? (
                     <>
@@ -242,27 +238,27 @@ export default function BitacoraFinal({
           </section>
         </div>
 
-        {/* Pie del modal: limpiar respuestas guardadas / cerrar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-800/90 bg-stone-950/95 px-6 py-4">
+        {/* Pie del modal */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1f1b16]/14 bg-[#ede5d6] px-6 py-4">
           {!confirmandoBorrado ? (
             <button
               type="button"
               onClick={() => setConfirmandoBorrado(true)}
               disabled={!hayAlgunaRespuesta}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-stone-800 bg-stone-900/80 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:border-red-500/45 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1f1b16]/18 bg-[#f8f4ec] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#595045] transition-colors hover:border-[#a94d32]/60 hover:text-[#8b3820] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Limpiar respuestas y reiniciar recorrido</span>
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-amber-300">
+              <span className="font-mono text-[11px] text-[#8b3820]">
                 ¿Borrar todas las reflexiones guardadas?
               </span>
               <button
                 type="button"
                 onClick={handleConfirmarLimpieza}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-red-200 hover:bg-red-500/25"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#a94d32] bg-[#a94d32] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#f8f4ec] hover:bg-[#8b3820]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Sí, limpiar todo</span>
@@ -270,7 +266,7 @@ export default function BitacoraFinal({
               <button
                 type="button"
                 onClick={() => setConfirmandoBorrado(false)}
-                className="cursor-pointer rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-stone-300 hover:text-stone-100"
+                className="cursor-pointer rounded-lg border border-[#1f1b16]/20 bg-[#f8f4ec] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#3d352c]"
               >
                 Cancelar
               </button>
@@ -280,7 +276,7 @@ export default function BitacoraFinal({
           <button
             type="button"
             onClick={onCerrar}
-            className="cursor-pointer rounded-lg border border-stone-700 bg-stone-900/90 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-stone-200 transition-colors hover:border-stone-500 hover:text-white"
+            className="cursor-pointer rounded-lg border border-[#1f1b16]/25 bg-[#f8f4ec] px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#1f1b16] transition-colors hover:bg-[#1f1b16] hover:text-[#f5efe4]"
           >
             Cerrar
           </button>

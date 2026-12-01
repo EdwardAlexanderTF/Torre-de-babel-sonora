@@ -11,14 +11,15 @@ import {
   FileText,
   Headphones,
   Layers,
+  Move3d,
   Pause,
   Play,
-  Radio,
   Quote,
+  Radio,
   Sliders,
   VolumeX,
 } from 'lucide-react';
-import IconoObjeto from './IconoObjeto';
+import PasilloInterior3D from './three/PasilloInterior3D';
 import PanelConfrontacion from './PanelConfrontacion';
 
 const ESTACIONES_META = [
@@ -27,48 +28,33 @@ const ESTACIONES_META = [
     propiedad: 'objetoSujeto',
     posicion: 'Izquierda',
     romano: 'I',
+    rolCorto: 'Sujeto',
     tituloRol: 'Objeto del Sujeto',
     subtituloRol: 'Memoria íntima y autodefinición',
-    colorHex: '#d27d46',
-    colorClaro: '#f0b88f',
-    badgeClass: 'border-[#d27d46]/45 bg-[#d27d46]/12 text-[#f0b88f]',
-    bordeActivo: 'border-[#d27d46]/75 shadow-[0_0_32px_rgba(210,125,70,0.22)]',
-    ondaColor: 'border-[#d27d46]/60',
-    barraColor: 'bg-[#d27d46]',
-    focoGrad:
-      'radial-gradient(ellipse at 50% 0%, rgba(210,125,70,0.26) 0%, rgba(210,125,70,0) 72%)',
+    colorHex: '#c81e1e',
+    badgeClass: 'border-[#c81e1e]/60 bg-[#c81e1e]/12 text-[#c81e1e] font-bold',
   },
   {
     key: 'compositor',
     propiedad: 'objetoCompositor',
     posicion: 'Centro',
     romano: 'II',
+    rolCorto: 'Compositor',
     tituloRol: 'Objeto del Compositor',
     subtituloRol: 'Escucha situada y mediación estética',
-    colorHex: '#7ba393',
-    colorClaro: '#b6d5c8',
-    badgeClass: 'border-[#7ba393]/45 bg-[#7ba393]/12 text-[#b6d5c8]',
-    bordeActivo: 'border-[#7ba393]/75 shadow-[0_0_32px_rgba(123,163,147,0.22)]',
-    ondaColor: 'border-[#7ba393]/60',
-    barraColor: 'bg-[#7ba393]',
-    focoGrad:
-      'radial-gradient(ellipse at 50% 0%, rgba(123,163,147,0.24) 0%, rgba(123,163,147,0) 72%)',
+    colorHex: '#047857',
+    badgeClass: 'border-[#047857]/60 bg-[#047857]/12 text-[#047857] font-bold',
   },
   {
     key: 'ia',
     propiedad: 'objetoIA',
     posicion: 'Derecha',
     romano: 'III',
+    rolCorto: 'IA',
     tituloRol: 'Objeto de la IA',
     subtituloRol: 'Síntesis estadística y predicción afectiva',
-    colorHex: '#74a4c4',
-    colorClaro: '#b2d4ec',
-    badgeClass: 'border-[#74a4c4]/45 bg-[#74a4c4]/12 text-[#b2d4ec]',
-    bordeActivo: 'border-[#74a4c4]/75 shadow-[0_0_32px_rgba(116,164,196,0.24)]',
-    ondaColor: 'border-[#74a4c4]/60',
-    barraColor: 'bg-[#74a4c4]',
-    focoGrad:
-      'radial-gradient(ellipse at 50% 0%, rgba(116,164,196,0.25) 0%, rgba(116,164,196,0) 72%)',
+    colorHex: '#1d4ed8',
+    badgeClass: 'border-[#1d4ed8]/60 bg-[#1d4ed8]/12 text-[#1d4ed8] font-bold',
   },
 ];
 
@@ -99,7 +85,6 @@ export default function PasilloCaso({
   onCambiarCaso,
   onAbrirBitacora,
 }) {
-  // Referencias independientes de <audio> para permitir Modo Babel (hasta 3 pistas simultáneas)
   const audioRefs = useRef({
     sujeto: null,
     compositor: null,
@@ -107,7 +92,7 @@ export default function PasilloCaso({
   });
 
   const [estacionSeleccionada, setEstacionSeleccionada] = useState(null);
-  const [modoBabel, setModoBabel] = useState(false); // Desactivado por defecto (modo exclusivo)
+  const [modoBabel, setModoBabel] = useState(false); // Desactivado por defecto (exclusivo)
   const [avisoPendienteKey, setAvisoPendienteKey] = useState(null);
   const [exploradas, setExploradas] = useState({});
   const [audios, setAudios] = useState(crearEstadoInicialAudios);
@@ -116,9 +101,7 @@ export default function PasilloCaso({
     const el = audioRefs.current[key];
     if (el) {
       el.pause();
-      if (reiniciar) {
-        el.currentTime = 0;
-      }
+      if (reiniciar) el.currentTime = 0;
     }
     setAudios((prev) => ({
       ...prev,
@@ -133,9 +116,7 @@ export default function PasilloCaso({
   const silenciarTodo = () => {
     ESTACIONES_META.forEach(({ key }) => {
       const el = audioRefs.current[key];
-      if (el) {
-        el.pause();
-      }
+      if (el) el.pause();
     });
     setAudios((prev) => ({
       sujeto: { ...prev.sujeto, isPlaying: false },
@@ -144,7 +125,6 @@ export default function PasilloCaso({
     }));
   };
 
-  // Reiniciar estado de audios y lectura al cambiar de caso
   useEffect(() => {
     ESTACIONES_META.forEach(({ key }) => {
       const el = audioRefs.current[key];
@@ -159,7 +139,6 @@ export default function PasilloCaso({
     setExploradas({});
   }, [caso.id]);
 
-  // Limpieza garantizada al desmontar el pasillo
   useEffect(() => {
     const refsSnapshot = audioRefs.current;
     return () => {
@@ -220,7 +199,6 @@ export default function PasilloCaso({
     const next = !modoBabel;
     setModoBabel(next);
 
-    // Al volver a modo exclusivo, mantener solo la estación seleccionada (si estaba sonando) y pausar el resto
     if (!next) {
       const activas = ESTACIONES_META.map((m) => m.key).filter((k) => audios[k].isPlaying);
       if (activas.length > 1) {
@@ -240,11 +218,9 @@ export default function PasilloCaso({
     const estadoEstacion = audios[key];
     const audioEl = audioRefs.current[key];
 
-    // Siempre abrir los textos críticos en el mural lateral y marcar como explorada
     setEstacionSeleccionada(key);
     setExploradas((prev) => ({ ...prev, [key]: true }));
 
-    // Si el archivo aún no existe o falló al cargar: advertir discretamente sin romper la experiencia
     if (estadoEstacion.estado === 'pendiente' || !audioEl) {
       setAvisoPendienteKey(key);
       return;
@@ -252,18 +228,14 @@ export default function PasilloCaso({
 
     setAvisoPendienteKey(null);
 
-    // Si ya está reproduciéndose, pausar esta pista
     if (estadoEstacion.isPlaying) {
       pausarEstacion(key, false);
       return;
     }
 
-    // En modo normal (exclusivo), detener cualquier otro audio activo antes de reproducir
     if (!modoBabel) {
       ESTACIONES_META.forEach((otra) => {
-        if (otra.key !== key) {
-          pausarEstacion(otra.key, false);
-        }
+        if (otra.key !== key) pausarEstacion(otra.key, false);
       });
     }
 
@@ -278,7 +250,6 @@ export default function PasilloCaso({
         },
       }));
     } catch {
-      // Si el navegador rechaza reproducción por archivo inexistente o corrupto
       handleAudioError(key);
       setAvisoPendienteKey(key);
     }
@@ -311,7 +282,7 @@ export default function PasilloCaso({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Elementos <audio> independientes por estación con onLoadedMetadata y onError */}
+      {/* Elementos <audio> independientes por estación */}
       {ESTACIONES_META.map((meta) => {
         const objeto = caso[meta.propiedad];
         return (
@@ -331,200 +302,81 @@ export default function PasilloCaso({
       })}
 
       {/* ================================================================
-          ENCABEZADO DEL PASILLO + RETORNO A LA TORRE DE BABEL
+          ENCABEZADO EDITORIAL DEL PASILLO
          ================================================================ */}
-      <section className="mb-6 flex flex-col gap-4 rounded-2xl border border-stone-800/85 bg-stone-950/85 p-5 sm:p-6">
+      <section className="archivo-card mb-6 flex flex-col gap-4 rounded-xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleSalir}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#d27d46]/50 bg-[#d27d46]/12 px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#f0b88f] transition-colors hover:bg-[#d27d46]/22"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#a94d32]/40 bg-[#a94d32]/10 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#8b3820] transition-colors hover:bg-[#a94d32]/18"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Volver al exterior de la Torre</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-stone-400">
-            <span className="rounded-full border border-stone-800 bg-stone-900/80 px-3 py-1">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#595045]">
+            <span className="rounded-full border border-[#1f1b16]/15 bg-[#f2ece1] px-3 py-1">
               {caso.nivelTorre}
             </span>
-            <span className="rounded-full border border-stone-800 bg-stone-900/80 px-3 py-1">
+            <span className="rounded-full border border-[#1f1b16]/15 bg-[#f2ece1] px-3 py-1">
               Explorados: {exploradasCount}/3 pedestales
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 border-t border-stone-800/75 pt-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-3 border-t border-[#1f1b16]/12 pt-4 md:flex-row md:items-end">
           <div className="max-w-3xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-stone-500">
-              Interior del Umbral 0{indiceActual + 1} / 0{totalCasos}
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7d7265]">
+              Interior 3D · Umbral 0{indiceActual + 1} / 0{totalCasos}
             </p>
-            <h2 className="mt-1 font-serif text-3xl font-semibold text-stone-50 sm:text-4xl">
+            <h2 className="mt-1 font-serif text-3xl font-medium text-[#1f1b16] sm:text-4xl">
               Pasillo de {caso.seudonimo}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-300">
+            <p className="mt-2 text-sm leading-relaxed text-[#595045]">
               {caso.descripcionUmbral}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-stone-400">
-            <Headphones className="h-4 w-4 text-[#d27d46]" />
-            <span>Haz clic en cada objeto para escuchar y abrir su lectura</span>
+          <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#595045]">
+            <Headphones className="h-4 w-4 text-[#a94d32]" />
+            <span>Haz clic sobre cualquier objeto 3D para escuchar</span>
           </div>
         </div>
       </section>
 
       {/* ================================================================
-          ESPACIO PRINCIPAL: GALERÍA DE 3 PEDESTALES + MURAL LATERAL
+          ESCENA 3D DE LOS 3 PEDESTALES + MURAL DE LECTURA LATERAL
          ================================================================ */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.38fr)_minmax(350px,0.92fr)]">
-        {/* PERSPECTIVA VISUAL DE PASILLO / GALERÍA CON 3 PEDESTALES ALINEADOS */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(350px,0.9fr)]">
+        {/* COLUMNA IZQUIERDA: SALA 3D + CONTROLES POR PEDESTAL */}
         <section
-          aria-label="Galería interior con tres pedestales"
-          className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-stone-800/90 bg-[#0d0b09] p-5 shadow-2xl shadow-black/60 sm:p-7"
+          aria-label="Galería interior 3D con tres pedestales"
+          className="archivo-card flex flex-col justify-between overflow-hidden rounded-xl p-4 sm:p-5"
         >
-          {/* Fondo arquitectónico en perspectiva SVG */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 800 540"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <defs>
-              <linearGradient id="pasillo-techo" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#1c1814" stopOpacity="0.92" />
-                <stop offset="55%" stopColor="#110e0c" stopOpacity="0.7" />
-                <stop offset="100%" stopColor="#0b0a09" stopOpacity="0.95" />
-              </linearGradient>
-              <linearGradient id="pasillo-suelo" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#171411" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#26201a" stopOpacity="0.95" />
-              </linearGradient>
-              <pattern
-                id="pasillo-hatch"
-                width="10"
-                height="10"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(40)"
-              >
-                <line x1="0" y1="0" x2="0" y2="10" stroke="#c7b99e" strokeWidth="0.5" strokeOpacity="0.11" />
-              </pattern>
-            </defs>
-
-            <rect width="800" height="540" fill="url(#pasillo-techo)" />
-            <rect width="800" height="390" fill="url(#pasillo-hatch)" />
-
-            {/* Muros laterales en perspectiva */}
-            <polygon
-              points="0,0 135,98 135,388 0,520"
-              fill="#14110e"
-              stroke="#c7b99e"
-              strokeWidth="0.9"
-              strokeOpacity="0.22"
-            />
-            <polygon
-              points="800,0 665,98 665,388 800,520"
-              fill="#120f0d"
-              stroke="#c7b99e"
-              strokeWidth="0.9"
-              strokeOpacity="0.22"
-            />
-
-            {/* Muro del fondo */}
-            <rect
-              x="135"
-              y="98"
-              width="530"
-              height="290"
-              fill="#100e0c"
-              stroke="#c7b99e"
-              strokeWidth="0.9"
-              strokeOpacity="0.24"
-            />
-
-            {/* Tres nichos alineados detrás de los pedestales */}
-            <path
-              d="M168 388 V176 A62 62 0 0 1 292 176 V388"
-              fill="#0b0a09"
-              fillOpacity="0.65"
-              stroke="#d27d46"
-              strokeWidth="0.9"
-              strokeOpacity="0.26"
-            />
-            <path
-              d="M338 388 V164 A62 62 0 0 1 462 164 V388"
-              fill="#0b0a09"
-              fillOpacity="0.65"
-              stroke="#7ba393"
-              strokeWidth="0.9"
-              strokeOpacity="0.26"
-            />
-            <path
-              d="M508 388 V176 A62 62 0 0 1 632 176 V388"
-              fill="#0b0a09"
-              fillOpacity="0.65"
-              stroke="#74a4c4"
-              strokeWidth="0.9"
-              strokeOpacity="0.26"
-            />
-
-            {/* Bóvedas sucesivas */}
-            <path d="M40 165 Q400 -24 760 165" fill="none" stroke="#c7b99e" strokeWidth="1" strokeOpacity="0.25" />
-            <path
-              d="M92 140 Q400 18 708 140"
-              fill="none"
-              stroke="#c7b99e"
-              strokeWidth="0.85"
-              strokeOpacity="0.2"
-              strokeDasharray="3 4"
-            />
-            <path d="M135 122 Q400 44 665 122" fill="none" stroke="#c7b99e" strokeWidth="0.75" strokeOpacity="0.18" />
-
-            {/* Suelo de losas en fuga */}
-            <polygon
-              points="135,388 665,388 800,540 0,540"
-              fill="url(#pasillo-suelo)"
-              stroke="#c7b99e"
-              strokeWidth="0.9"
-              strokeOpacity="0.26"
-            />
-            <g stroke="#c7b99e" strokeWidth="0.7" strokeOpacity="0.16">
-              <line x1="230" y1="388" x2="120" y2="540" />
-              <line x1="340" y1="388" x2="295" y2="540" />
-              <line x1="460" y1="388" x2="505" y2="540" />
-              <line x1="570" y1="388" x2="680" y2="540" />
-              <line x1="100" y1="425" x2="700" y2="425" />
-              <line x1="56" y1="472" x2="744" y2="472" />
-              <line x1="18" y1="514" x2="782" y2="514" />
-            </g>
-          </svg>
-
-          {/* Barra superior de la galería: Modo Babel (Escucha superpuesta) + Silenciar todo */}
-          <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-800/70 pb-3.5">
+          {/* Barra superior: Modo Babel (Escucha superpuesta) + Silenciar todo */}
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#1f1b16]/12 pb-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 role="switch"
                 aria-checked={modoBabel}
                 onClick={handleToggleModoBabel}
-                className={`inline-flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left transition-all ${
+                className={`inline-flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-1.5 text-left transition-all ${
                   modoBabel
-                    ? 'border-[#d27d46]/70 bg-[#d27d46]/15 text-[#f0b88f]'
-                    : 'border-stone-800 bg-stone-950/80 text-stone-300 hover:border-stone-700'
+                    ? 'border-[#a94d32]/50 bg-[#a94d32]/10 text-[#8b3820]'
+                    : 'border-[#1f1b16]/16 bg-[#f2ece1] text-[#3f372e] hover:border-[#1f1b16]/30'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span className="font-mono text-[11px] tracking-wide">
-                  Modo Babel (Escucha superpuesta)
-                </span>
-                {/* Indicador tipo switch */}
+                <span className="font-mono text-[11px]">Modo Babel (Escucha superpuesta)</span>
                 <span
                   className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
-                    modoBabel ? 'bg-[#d27d46]' : 'bg-stone-700'
+                    modoBabel ? 'bg-[#a94d32]' : 'bg-[#bfb29d]'
                   }`}
                 >
                   <span
-                    className={`inline-block h-3 w-3 rounded-full bg-stone-950 transition-transform ${
+                    className={`inline-block h-3 w-3 rounded-full bg-[#f8f4ec] transition-transform ${
                       modoBabel ? 'translate-x-3.5' : 'translate-x-0.5'
                     }`}
                   />
@@ -532,8 +384,8 @@ export default function PasilloCaso({
               </button>
 
               {modoBabel && (
-                <span className="font-mono text-[10px] text-stone-400">
-                  Hasta 3 voces simultáneas ({pistasActivas.length}/3 sonando)
+                <span className="font-mono text-[10px] text-[#7d7265]">
+                  {pistasActivas.length}/3 voces sonando
                 </span>
               )}
             </div>
@@ -542,7 +394,7 @@ export default function PasilloCaso({
               <button
                 type="button"
                 onClick={silenciarTodo}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-700 bg-stone-950/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-stone-200 transition-colors hover:border-[#d27d46]/60 hover:text-[#f0b88f]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1f1b16]/25 bg-[#1f1b16] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f5efe4] transition-colors hover:bg-[#383028]"
               >
                 <VolumeX className="h-3.5 w-3.5" />
                 <span>Silenciar todo ({pistasActivas.length})</span>
@@ -550,187 +402,97 @@ export default function PasilloCaso({
             )}
           </div>
 
-          {/* 3 ESTACIONES / PEDESTALES ALINEADOS: Izquierda (Sujeto), Centro (Compositor), Derecha (IA) */}
-          <div className="relative z-10 grid gap-5 sm:grid-cols-3 sm:items-start">
+          {/* Escena WebGL / Three.js de los 3 pedestales físicos */}
+          <div className="relative overflow-hidden rounded-lg border border-[#1f1b16]/15 bg-[#e5ddd0]">
+            <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-[#1f1b16]/15 bg-[#f7f3ea]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#595045]">
+              <Move3d className="h-3 w-3 text-[#a94d32]" />
+              <span>Clic en cada objeto 3D · Arrastra para observar</span>
+            </div>
+
+            <PasilloInterior3D
+              caso={caso}
+              estacionesMeta={ESTACIONES_META}
+              estacionSeleccionada={estacionSeleccionada}
+              audios={audios}
+              onActivarEstacion={activarObjeto}
+            />
+          </div>
+
+          {/* Franja alineada debajo de los 3 pedestales: selector accesible + barra de progreso minimalista */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {ESTACIONES_META.map((meta) => {
               const objeto = caso[meta.propiedad];
               const audioInfo = audios[meta.key];
               const esSeleccionada = estacionSeleccionada === meta.key;
               const estaSonando = audioInfo.isPlaying;
               const esPendiente = audioInfo.estado === 'pendiente';
-              const mostrarControlesDebajo = estaSonando || esSeleccionada;
+              const mostrarBarra = estaSonando || esSeleccionada;
 
               return (
-                <div key={meta.key} className="relative flex flex-col items-center">
-                  {/* Haz de luz cenital que ilumina el pedestal activo */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-8 inset-x-0 h-56 transition-opacity duration-500"
-                    style={{
-                      background: meta.focoGrad,
-                      opacity: estaSonando ? 1 : esSeleccionada ? 0.62 : 0.2,
-                    }}
-                  />
-
-                  {/* Etiqueta de posición sobre el nicho */}
-                  <span
-                    className={`relative z-10 mb-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-                      esSeleccionada || estaSonando
-                        ? meta.badgeClass
-                        : 'border-stone-800 bg-stone-950/75 text-stone-400'
-                    }`}
-                  >
-                    <span>{meta.romano}</span>
-                    <span className="opacity-50">·</span>
-                    <span>{meta.posicion}</span>
-                  </span>
-
-                  {/* Botón interactivo del Objeto Simbólico */}
+                <div
+                  key={meta.key}
+                  className={`flex flex-col rounded-lg border p-3 transition-all ${
+                    esSeleccionada || estaSonando
+                      ? 'border-[#1f1b16]/40 bg-[#fbf8f2]'
+                      : 'border-[#1f1b16]/14 bg-[#f4efe5]'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => activarObjeto(meta)}
-                    aria-pressed={estaSonando}
-                    aria-label={`${meta.tituloRol}: ${objeto.nombreObjeto}. ${
-                      esPendiente
-                        ? 'Archivo de audio pendiente por cargar. Haz clic para leer sus textos críticos.'
-                        : estaSonando
-                          ? 'Pausar audio'
-                          : 'Reproducir audio y abrir lectura'
-                    }`}
-                    className="group relative z-10 flex cursor-pointer flex-col items-center focus:outline-none"
+                    className="flex cursor-pointer items-start justify-between gap-2 text-left"
                   >
-                    {/* Ondas sonoras concéntricas cuando el objeto está sonando */}
-                    <div className="relative flex h-36 w-36 items-center justify-center">
-                      {estaSonando && (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            className={`animate-onda-1 pointer-events-none absolute inset-1 rounded-full border ${meta.ondaColor}`}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className={`animate-onda-2 pointer-events-none absolute inset-1 rounded-full border ${meta.ondaColor}`}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className={`animate-onda-3 pointer-events-none absolute inset-1 rounded-full border ${meta.ondaColor}`}
-                          />
-                        </>
+                    <div className="min-w-0">
+                      <span
+                        className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
+                        style={{ color: meta.colorHex }}
+                      >
+                        {meta.romano} · {meta.rolCorto} ({meta.posicion})
+                      </span>
+                      <p className="mt-0.5 truncate font-serif text-base font-medium text-[#1f1b16]">
+                        {objeto.nombreObjeto}
+                      </p>
+                    </div>
+                    <span
+                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border"
+                      style={{
+                        borderColor: esPendiente ? '#9a8f7f' : meta.colorHex,
+                        backgroundColor: estaSonando ? meta.colorHex : 'transparent',
+                        color: estaSonando ? '#f8f4ec' : esPendiente ? '#7d7265' : meta.colorHex,
+                      }}
+                    >
+                      {esPendiente ? (
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                      ) : estaSonando ? (
+                        <Pause className="h-3.5 w-3.5" />
+                      ) : (
+                        <Play className="ml-0.5 h-3.5 w-3.5" />
                       )}
-
-                      {/* Contenedor animado del objeto (imagenObjeto o SVG de respaldo) */}
-                      <div
-                        className={`relative rounded-2xl border bg-stone-950/85 p-2 transition-all duration-300 ${
-                          estaSonando
-                            ? `animate-objeto-pulso ${meta.bordeActivo}`
-                            : esSeleccionada
-                              ? meta.bordeActivo
-                              : 'border-stone-800/90 group-hover:-translate-y-1 group-hover:border-stone-600'
-                        }`}
-                      >
-                        <IconoObjeto
-                          tipoIconoSVG={objeto.tipoIconoSVG}
-                          imagenObjeto={objeto.imagenObjeto}
-                          alt={objeto.nombreObjeto}
-                          perspectiva={meta.key}
-                          className="h-24 w-24 border-0 bg-transparent p-1"
-                        />
-
-                        {/* Insignia de estado (Play / Pause / Pendiente) */}
-                        <span
-                          className="absolute -bottom-2.5 -right-2.5 flex h-8 w-8 items-center justify-center rounded-full border shadow-lg transition-transform group-hover:scale-110"
-                          style={{
-                            backgroundColor: esPendiente
-                              ? '#1c1917'
-                              : estaSonando
-                                ? meta.colorHex
-                                : '#141210',
-                            borderColor: esPendiente ? '#78716c' : meta.colorClaro,
-                            color: esPendiente
-                              ? '#a8a29e'
-                              : estaSonando
-                                ? '#0b0a09'
-                                : meta.colorClaro,
-                          }}
-                          title={
-                            esPendiente
-                              ? 'Archivo pendiente por cargar (clic para leer textos)'
-                              : estaSonando
-                                ? 'Pausar pista'
-                                : 'Reproducir pista'
-                          }
-                        >
-                          {esPendiente ? (
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                          ) : estaSonando ? (
-                            <Pause className="h-3.5 w-3.5" />
-                          ) : (
-                            <Play className="ml-0.5 h-3.5 w-3.5" />
-                          )}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* PEDESTAL ARQUITECTÓNICO DE PIEDRA */}
-                    <div className="mt-3 flex w-full min-w-[172px] max-w-[214px] flex-col items-center">
-                      <div
-                        className="h-2 w-[92%] rounded-t-sm border-x border-t transition-colors"
-                        style={{
-                          borderColor: estaSonando || esSeleccionada ? meta.colorHex : '#3a332c',
-                          backgroundColor: '#24201b',
-                        }}
-                      />
-                      <div
-                        className={`w-[86%] border-x border-b px-3 py-3.5 text-center transition-all ${
-                          estaSonando || esSeleccionada
-                            ? 'border-stone-600 bg-gradient-to-b from-[#231f1a] to-[#15120f]'
-                            : 'border-stone-800 bg-gradient-to-b from-[#1b1814] to-[#110f0d] group-hover:border-stone-700'
-                        }`}
-                      >
-                        <p
-                          className="font-mono text-[9.5px] uppercase tracking-[0.18em]"
-                          style={{ color: meta.colorClaro }}
-                        >
-                          {meta.tituloRol}
-                        </p>
-                        <h3 className="mt-1 font-serif text-base font-semibold leading-snug text-stone-100">
-                          {objeto.nombreObjeto}
-                        </h3>
-
-                        {/* Etiqueta discreta de estado sobre la placa del pedestal */}
-                        {esPendiente ? (
-                          <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[9.5px] text-amber-300/90">
-                            <AlertTriangle className="h-2.5 w-2.5" />
-                            <span>Archivo pendiente por cargar</span>
-                          </span>
-                        ) : (
-                          <p className="mt-1.5 font-mono text-[10px] text-stone-500">
-                            {estaSonando ? '● Escuchando' : 'Clic para escuchar'}
-                          </p>
-                        )}
-                      </div>
-                      <div className="h-2.5 w-full rounded-b-sm border border-stone-800 bg-[#191613]" />
-                    </div>
+                    </span>
                   </button>
 
-                  {/* BARRA DE PROGRESO MINIMALISTA DEBAJO DEL PEDESTAL (solo si está reproduciéndose o seleccionado) */}
-                  {mostrarControlesDebajo && (
-                    <div className="relative z-10 mt-3 w-full max-w-[214px] rounded-xl border border-stone-800/90 bg-stone-950/90 px-3 py-2.5">
+                  {esPendiente && !mostrarBarra && (
+                    <span className="mt-2 inline-flex items-center gap-1 font-mono text-[9.5px] text-[#8b5a2b]">
+                      <AlertTriangle className="h-2.5 w-2.5" />
+                      <span>Archivo pendiente por cargar</span>
+                    </span>
+                  )}
+
+                  {/* Barra de progreso minimalista solo cuando está reproduciéndose o seleccionado */}
+                  {mostrarBarra && (
+                    <div className="mt-2.5 border-t border-[#1f1b16]/12 pt-2.5">
                       {esPendiente ? (
-                        <div className="space-y-1 text-center">
-                          <p className="font-mono text-[10px] text-amber-300/90">
+                        <div className="space-y-0.5">
+                          <p className="font-mono text-[10px] text-[#8b5a2b]">
                             Archivo pendiente por cargar
                           </p>
-                          <p className="truncate font-mono text-[9.5px] text-stone-500">
+                          <p className="truncate font-mono text-[9.5px] text-[#7d7265]">
                             {objeto.rutaAudio}
-                          </p>
-                          <p className="text-[10px] text-stone-400">
-                            Lectura crítica disponible en el mural
                           </p>
                         </div>
                       ) : (
                         <>
-                          <div className="mb-1 flex items-center justify-between font-mono text-[10px] text-stone-400">
+                          <div className="mb-1 flex items-center justify-between font-mono text-[10px] text-[#595045]">
                             <span>{formatearTiempo(audioInfo.currentTime)}</span>
                             <span>{formatearTiempo(audioInfo.duration)}</span>
                           </div>
@@ -744,7 +506,7 @@ export default function PasilloCaso({
                             disabled={!audioInfo.duration}
                             aria-label={`Adelantar o retroceder ${objeto.nombreObjeto}`}
                             className="babel-range w-full"
-                            style={{ '--thumb-color': meta.colorClaro }}
+                            style={{ '--thumb-color': meta.colorHex }}
                           />
                         </>
                       )}
@@ -755,35 +517,30 @@ export default function PasilloCaso({
             })}
           </div>
 
-          {/* Pie técnico de la galería */}
-          <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-800/75 pt-3 font-mono text-[11px] text-stone-500">
-            <span className="flex items-center gap-1.5">
-              <Radio
-                className="h-3.5 w-3.5"
-                style={{
-                  color: pistasActivas.length > 0 ? '#f0b88f' : '#57534e',
-                }}
-              />
-              <span>
-                {pistasActivas.length === 0
-                  ? 'Modo normal: una pista a la vez · Activa Modo Babel para superponer voces'
-                  : pistasActivas.length === 1
-                    ? `Escuchando: ${pistasActivas[0].tituloRol}`
-                    : `Fricción activa: ${pistasActivas.map((p) => p.romano).join(' + ')} en simultáneo`}
-              </span>
+          <div className="mt-4 flex items-center gap-2 border-t border-[#1f1b16]/12 pt-3 font-mono text-[11px] text-[#7d7265]">
+            <Radio
+              className="h-3.5 w-3.5 shrink-0"
+              style={{ color: pistasActivas.length > 0 ? '#a94d32' : '#9a8f7f' }}
+            />
+            <span>
+              {pistasActivas.length === 0
+                ? 'Modo normal: una pista a la vez · Activa Modo Babel para escuchar en simultáneo'
+                : pistasActivas.length === 1
+                  ? `Escuchando: ${pistasActivas[0].tituloRol}`
+                  : `Escucha superpuesta: ${pistasActivas.map((p) => p.romano).join(' + ')}`}
             </span>
           </div>
         </section>
 
         {/* ================================================================
-            PANEL LATERAL / MURAL DEL PASILLO (TEXTOS CRÍTICOS DE LA VISIÓN)
+            MURAL DEL PASILLO (PANEL LATERAL DE ARCHIVO Y LECTURA CRÍTICA)
            ================================================================ */}
         <aside
           aria-label="Mural de lectura del pasillo"
-          className="flex flex-col rounded-2xl border border-stone-800/90 bg-gradient-to-b from-stone-950/95 via-[#13110e] to-stone-950/95 p-5 sm:p-6"
+          className="archivo-card flex flex-col rounded-xl p-5 sm:p-6"
         >
-          <div className="mb-4 flex items-center justify-between gap-2 border-b border-stone-800/80 pb-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-stone-400">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#1f1b16]/12 pb-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7d7265]">
               Mural del Pasillo
             </span>
             <div className="flex gap-1.5">
@@ -795,10 +552,10 @@ export default function PasilloCaso({
                     type="button"
                     onClick={() => activarObjeto(m)}
                     title={`Abrir y escuchar: ${m.tituloRol}`}
-                    className={`cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase transition-colors ${
+                    className={`cursor-pointer rounded border px-2 py-0.5 font-mono text-[10px] uppercase transition-colors ${
                       activo
                         ? m.badgeClass
-                        : 'border-stone-800 bg-stone-900/70 text-stone-500 hover:border-stone-700 hover:text-stone-300'
+                        : 'border-[#1f1b16]/15 bg-[#f2ece1] text-[#595045] hover:border-[#1f1b16]/35'
                     }`}
                   >
                     {m.romano}
@@ -809,16 +566,16 @@ export default function PasilloCaso({
           </div>
 
           {!metaActiva || !objetoActivo || !audioActivo ? (
-            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-stone-800 bg-stone-900/70">
-                <Headphones className="h-6 w-6 text-[#d27d46]" />
+            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#1f1b16]/18 bg-[#f2ece1]">
+                <Headphones className="h-5 w-5 text-[#a94d32]" />
               </div>
-              <h3 className="font-serif text-2xl font-medium text-stone-100">
+              <h3 className="font-serif text-2xl font-medium text-[#1f1b16]">
                 El mural aguarda tu escucha
               </h3>
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-stone-400">
-                Haz clic sobre cualquiera de los tres objetos en sus pedestales para reproducir su
-                audio (si ya está cargado) y leer aquí sus textos críticos.
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#595045]">
+                Haz clic sobre cualquiera de los tres objetos 3D en sus pedestales para reproducir
+                su audio y desplegar aquí sus textos críticos.
               </p>
 
               <div className="mt-6 grid w-full max-w-sm gap-2">
@@ -827,41 +584,40 @@ export default function PasilloCaso({
                     key={m.key}
                     type="button"
                     onClick={() => activarObjeto(m)}
-                    className="flex cursor-pointer items-center justify-between rounded-xl border border-stone-800/90 bg-stone-900/50 px-3.5 py-2.5 text-left text-xs text-stone-300 transition-colors hover:border-stone-700 hover:bg-stone-900"
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-[#1f1b16]/14 bg-[#f3ede2] px-3.5 py-2.5 text-left text-xs text-[#3d352c] transition-colors hover:border-[#1f1b16]/35 hover:bg-[#fbf8f2]"
                   >
                     <span>
                       <strong
-                        className="font-mono text-[10px] uppercase tracking-wider"
-                        style={{ color: m.colorClaro }}
+                        className="font-mono text-[10.5px] font-bold uppercase tracking-wider"
+                        style={{ color: m.colorHex }}
                       >
                         {m.romano} · {m.tituloRol}
                       </strong>
-                      <span className="block text-stone-400">{caso[m.propiedad].nombreObjeto}</span>
+                      <span className="block text-[#595045]">{caso[m.propiedad].nombreObjeto}</span>
                     </span>
-                    <Play className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+                    <Play className="h-3.5 w-3.5 shrink-0 text-[#7d7265]" />
                   </button>
                 ))}
               </div>
             </div>
           ) : (
             <div key={metaActiva.key} className="animate-mural-reveal flex flex-1 flex-col">
-              {/* Encabezado de la visión activa */}
               <div>
                 <span
                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] ${metaActiva.badgeClass}`}
                 >
                   {metaActiva.romano} · {metaActiva.tituloRol}
                 </span>
-                <h3 className="mt-2 font-serif text-2xl font-semibold leading-snug text-stone-50">
+                <h3 className="mt-2 font-serif text-2xl font-medium leading-snug text-[#1f1b16]">
                   {objetoActivo.nombreObjeto}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#595045]">
                   {objetoActivo.descripcionSimbolica}
                 </p>
               </div>
 
-              {/* Ficha sonora + aviso seguro cuando el archivo aún no existe */}
-              <div className="mt-4 rounded-xl border border-stone-800/90 bg-stone-950/90 p-3.5">
+              {/* Ficha sonora */}
+              <div className="mt-4 rounded-lg border border-[#1f1b16]/14 bg-[#f3ede2] p-3.5">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -877,19 +633,19 @@ export default function PasilloCaso({
                     className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-45"
                     style={{
                       borderColor:
-                        audioActivo.estado === 'pendiente' ? '#78716c' : metaActiva.colorClaro,
+                        audioActivo.estado === 'pendiente' ? '#9a8f7f' : metaActiva.colorHex,
                       backgroundColor:
                         audioActivo.isPlaying && audioActivo.estado === 'disponible'
                           ? metaActiva.colorHex
                           : 'transparent',
                       color:
                         audioActivo.isPlaying && audioActivo.estado === 'disponible'
-                          ? '#0b0a09'
-                          : metaActiva.colorClaro,
+                          ? '#f8f4ec'
+                          : metaActiva.colorHex,
                     }}
                   >
                     {audioActivo.estado === 'pendiente' ? (
-                      <AlertTriangle className="h-4 w-4 text-amber-300" />
+                      <AlertTriangle className="h-4 w-4 text-[#8b5a2b]" />
                     ) : audioActivo.isPlaying ? (
                       <Pause className="h-4 w-4" />
                     ) : (
@@ -898,14 +654,14 @@ export default function PasilloCaso({
                   </button>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-stone-100">
+                    <p className="truncate text-sm font-medium text-[#1f1b16]">
                       {metaActiva.key === 'sujeto'
                         ? objetoActivo.tituloCancion
                         : metaActiva.key === 'compositor'
                           ? objetoActivo.tituloPieza
                           : objetoActivo.tituloPiezaIA}
                     </p>
-                    <p className="truncate text-xs text-stone-400">
+                    <p className="truncate text-xs text-[#595045]">
                       {metaActiva.key === 'sujeto'
                         ? objetoActivo.artista
                         : metaActiva.key === 'compositor'
@@ -922,25 +678,25 @@ export default function PasilloCaso({
                 {audioActivo.estado === 'pendiente' ? (
                   <div
                     role="status"
-                    className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+                    className={`mt-3 rounded-md border px-3 py-2 text-xs ${
                       avisoPendienteKey === metaActiva.key
-                        ? 'border-amber-500/45 bg-amber-500/10 text-amber-200'
-                        : 'border-stone-800 bg-stone-900/70 text-stone-300'
+                        ? 'border-[#a94d32]/40 bg-[#a94d32]/8 text-[#593324]'
+                        : 'border-[#1f1b16]/12 bg-[#ece4d6] text-[#595045]'
                     }`}
                   >
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-300">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8b3820]">
                       Archivo pendiente por cargar
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-stone-300">
-                      Coloca el audio en <code className="text-amber-200">{objetoActivo.rutaAudio}</code>{' '}
-                      (carpeta <code className="text-stone-200">public/audios/</code>). Mientras
-                      tanto puedes explorar sus textos críticos abajo.
+                    <p className="mt-0.5 text-[11px] leading-relaxed">
+                      Coloca el audio en <code className="font-mono">{objetoActivo.rutaAudio}</code>{' '}
+                      (carpeta <code className="font-mono">public/audios/</code>). Mientras tanto
+                      puedes leer todos sus textos críticos abajo.
                     </p>
                   </div>
                 ) : (
-                  <div className="mt-2.5 flex items-center justify-between border-t border-stone-800/70 pt-2 font-mono text-[10px] text-stone-500">
+                  <div className="mt-2.5 flex items-center justify-between border-t border-[#1f1b16]/10 pt-2 font-mono text-[10px] text-[#7d7265]">
                     <span className="truncate">{objetoActivo.rutaAudio}</span>
-                    <span className="shrink-0 text-stone-400">
+                    <span className="shrink-0 text-[#595045]">
                       {formatearTiempo(audioActivo.currentTime)} /{' '}
                       {formatearTiempo(audioActivo.duration)}
                     </span>
@@ -948,26 +704,26 @@ export default function PasilloCaso({
                 )}
               </div>
 
-              {/* Textos curatoriales siempre legibles aunque el audio esté pendiente */}
+              {/* Textos curatoriales preservados íntegros */}
               <div className="mt-4 flex-1 space-y-3.5">
                 {metaActiva.key === 'sujeto' && (
                   <>
-                    <div className="rounded-xl border border-[#d27d46]/25 bg-[#d27d46]/6 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f0b88f]">
+                    <div className="rounded-lg border border-[#c81e1e]/40 bg-[#fdf3f2] p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#c81e1e]">
                         <Quote className="h-3.5 w-3.5" />
                         <span>Cita de la canción</span>
                       </div>
-                      <blockquote className="whitespace-pre-line font-serif text-lg italic leading-relaxed text-stone-100">
+                      <blockquote className="whitespace-pre-line font-serif text-base italic leading-relaxed text-[#1f1b16]">
                         {objetoActivo.citaAutodefinicion}
                       </blockquote>
                     </div>
 
-                    <div className="rounded-xl border border-stone-800/80 bg-stone-900/45 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    <div className="rounded-lg border border-[#1f1b16]/14 bg-[#f3ede2]/80 p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#c81e1e]">
                         <FileText className="h-3.5 w-3.5" />
                         <span>Nota crítica</span>
                       </div>
-                      <p className="text-sm leading-relaxed text-stone-300">
+                      <p className="text-sm leading-relaxed text-[#2d2720]">
                         {objetoActivo.notaCritica}
                       </p>
                     </div>
@@ -976,22 +732,22 @@ export default function PasilloCaso({
 
                 {metaActiva.key === 'compositor' && (
                   <>
-                    <div className="rounded-xl border border-[#7ba393]/25 bg-[#7ba393]/6 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b6d5c8]">
+                    <div className="rounded-lg border border-[#047857]/40 bg-[#eff9f4] p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#047857]">
                         <Sliders className="h-3.5 w-3.5" />
                         <span>Decisiones compositivas</span>
                       </div>
-                      <p className="text-sm leading-relaxed text-stone-200">
+                      <p className="text-sm leading-relaxed text-[#242c28]">
                         {objetoActivo.decisionesCompositivas}
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-stone-800/80 bg-stone-900/45 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    <div className="rounded-lg border border-[#1f1b16]/14 bg-[#f3ede2]/80 p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#047857]">
                         <Feather className="h-3.5 w-3.5" />
                         <span>Tensión interpretativa</span>
                       </div>
-                      <p className="text-sm leading-relaxed text-stone-300">
+                      <p className="text-sm leading-relaxed text-[#2d2720]">
                         {objetoActivo.tensionInterpretativa}
                       </p>
                     </div>
@@ -1000,22 +756,22 @@ export default function PasilloCaso({
 
                 {metaActiva.key === 'ia' && (
                   <>
-                    <div className="rounded-xl border border-[#74a4c4]/25 bg-[#74a4c4]/6 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b2d4ec]">
+                    <div className="rounded-lg border border-[#1d4ed8]/40 bg-[#eff4ff] p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">
                         <Cpu className="h-3.5 w-3.5" />
                         <span>Texto generado por IA</span>
                       </div>
-                      <p className="font-mono text-xs leading-relaxed text-stone-200">
+                      <p className="font-mono text-xs leading-relaxed text-[#24303a]">
                         {objetoActivo.textoGeneradoIA}
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-stone-800/80 bg-stone-900/45 p-4">
-                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    <div className="rounded-lg border border-[#1f1b16]/14 bg-[#f3ede2]/80 p-4">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">
                         <AlertCircle className="h-3.5 w-3.5" />
                         <span>Crítica algorítmica</span>
                       </div>
-                      <p className="text-sm leading-relaxed text-stone-300">
+                      <p className="text-sm leading-relaxed text-[#2d2720]">
                         {objetoActivo.criticaAlgoritmica}
                       </p>
                     </div>
@@ -1028,13 +784,13 @@ export default function PasilloCaso({
       </div>
 
       {/* ================================================================
-          FONDO DEL PASILLO: PREGUNTA DE CONFRONTACIÓN Y REFLEXIÓN
+          FONDO DEL PASILLO: PREGUNTA PARA QUIEN ESCUCHA
          ================================================================ */}
       <div className="mt-8">
-        <div className="mb-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-stone-500">
-          <span className="h-px flex-1 bg-stone-800" />
+        <div className="mb-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-[#7d7265]">
+          <span className="h-px flex-1 bg-[#1f1b16]/15" />
           <span>Fondo del Pasillo · Ábside de Confrontación</span>
-          <span className="h-px flex-1 bg-stone-800" />
+          <span className="h-px flex-1 bg-[#1f1b16]/15" />
         </div>
 
         <PanelConfrontacion
@@ -1045,11 +801,11 @@ export default function PasilloCaso({
       </div>
 
       {/* ================================================================
-          NAVEGACIÓN FINAL: DESCENDER / BITÁCORA FINAL / EXTERIOR / ASCENDER
+          NAVEGACIÓN FINAL ENTRE UMBRALES, BITÁCORA Y EXTERIOR
          ================================================================ */}
       <nav
         aria-label="Navegación desde el pasillo"
-        className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-800/80 pt-5"
+        className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1f1b16]/15 pt-5"
       >
         <button
           type="button"
@@ -1060,7 +816,7 @@ export default function PasilloCaso({
             }
           }}
           disabled={!casoAnterior}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-800 bg-stone-950/80 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-stone-300 transition-colors hover:border-stone-700 hover:text-stone-100 disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1f1b16]/18 bg-[#f8f4ec] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#3d352c] transition-colors hover:border-[#1f1b16]/40 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ArrowDown className="h-4 w-4" />
           <span>{casoAnterior ? `Descender · ${casoAnterior.nivelTorre}` : 'Base de la Torre'}</span>
@@ -1070,7 +826,7 @@ export default function PasilloCaso({
           <button
             type="button"
             onClick={handleSalir}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-700 bg-stone-900/75 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-stone-200 transition-colors hover:border-[#d27d46]/60 hover:text-[#f0b88f]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1f1b16]/22 bg-[#f2ece1] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#1f1b16] transition-colors hover:border-[#a94d32]/60 hover:text-[#8b3820]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Exterior de la Torre</span>
@@ -1083,7 +839,7 @@ export default function PasilloCaso({
                 silenciarTodo();
                 onAbrirBitacora();
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#7ba393]/50 bg-[#7ba393]/12 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#b6d5c8] transition-colors hover:bg-[#7ba393]/22"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#3f6b5e]/45 bg-[#3f6b5e]/10 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#294c42] transition-colors hover:bg-[#3f6b5e]/18"
             >
               <BookMarked className="h-3.5 w-3.5" />
               <span>Bitácora Final</span>
@@ -1100,7 +856,7 @@ export default function PasilloCaso({
             }
           }}
           disabled={!casoSiguiente}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#d27d46]/45 bg-[#d27d46]/12 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#f0b88f] transition-colors hover:bg-[#d27d46]/20 disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#a94d32]/45 bg-[#a94d32]/10 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#8b3820] transition-colors hover:bg-[#a94d32]/18 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span>{casoSiguiente ? `Ascender · ${casoSiguiente.nivelTorre}` : 'Cúspide alcanzada'}</span>
           <ArrowUp className="h-4 w-4" />
